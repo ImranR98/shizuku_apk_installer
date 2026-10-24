@@ -35,7 +35,12 @@ abstract class ShizukuApkInstallerPlatform extends PlatformInterface {
     throw UnimplementedError('checkPermission() has not been implemented.');
   }
 
-  Future<int?> installAPKs(List<String> apkFilesURIs, String fakeInstallSource, {String? packageName}) {
+  Future<int?> installAPKs(
+    List<String> apkFilesURIs,
+    String fakeInstallSource, {
+    String? packageName,
+    bool requestUpdateOwnership = false,
+  }) {
     throw UnimplementedError('installAPKs() has not been implemented.');
   }
 

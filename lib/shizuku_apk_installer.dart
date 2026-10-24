@@ -37,16 +37,40 @@ class ShizukuApkInstaller {
   /// [packageName] identifies the target before Android chooses the install volume.
   /// For updates, pass the package name from the APK to retain its current volume.
   /// [fakeInstallSource] - Set "installed by ..." package property
-  Future<int?> installAPK(String apkFileURI, String fakeInstallSource, {String? packageName}) {
-    return ShizukuApkInstallerPlatform.instance.installAPKs([apkFileURI], fakeInstallSource, packageName: packageName);
+  /// [requestUpdateOwnership] - Request update ownership on Android 14+ (only
+  /// applies to initial installs)
+  Future<int?> installAPK(
+    String apkFileURI,
+    String fakeInstallSource, {
+    String? packageName,
+    bool requestUpdateOwnership = false,
+  }) {
+    return ShizukuApkInstallerPlatform.instance.installAPKs(
+      [apkFileURI],
+      fakeInstallSource,
+      packageName: packageName,
+      requestUpdateOwnership: requestUpdateOwnership,
+    );
   }
 
   /// Install list of AAB splits of one app by their URIs
   /// [packageName] identifies the target before Android chooses the install volume.
   /// For updates, pass the package name from the APK to retain its current volume.
   /// [fakeInstallSource] - Set "installed by ..." package property
-  Future<int?> installAABSplits(List<String> aabSplitsFilesURIs, String fakeInstallSource, {String? packageName}) {
-    return ShizukuApkInstallerPlatform.instance.installAPKs(aabSplitsFilesURIs, fakeInstallSource, packageName: packageName);
+  /// [requestUpdateOwnership] - Request update ownership on Android 14+ (only
+  /// applies to initial installs)
+  Future<int?> installAABSplits(
+    List<String> aabSplitsFilesURIs,
+    String fakeInstallSource, {
+    String? packageName,
+    bool requestUpdateOwnership = false,
+  }) {
+    return ShizukuApkInstallerPlatform.instance.installAPKs(
+      aabSplitsFilesURIs,
+      fakeInstallSource,
+      packageName: packageName,
+      requestUpdateOwnership: requestUpdateOwnership,
+    );
   }
 
   /// Uninstall package by its name

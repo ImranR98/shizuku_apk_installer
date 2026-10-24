@@ -48,4 +48,17 @@ void main() {
     expect(calls[1].arguments['packageName'], 'example.other');
     expect(calls[2].arguments.containsKey('packageName'), isFalse);
   });
+
+  test('requests update ownership only when asked', () async {
+    final installer = ShizukuApkInstaller();
+    await installer.installAPK(
+      'file:///test/new.apk', '',
+      packageName: 'example.new',
+      requestUpdateOwnership: true,
+    );
+    await installer.installAPK('file:///test/update.apk', '',
+      packageName: 'example.update');
+    expect(calls[0].arguments['requestUpdateOwnership'], isTrue);
+    expect(calls[1].arguments.containsKey('requestUpdateOwnership'), isFalse);
+  });
 }

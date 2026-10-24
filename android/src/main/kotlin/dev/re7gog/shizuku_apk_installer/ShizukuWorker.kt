@@ -250,11 +250,17 @@ class ShizukuWorker(private val appContext: Context) {
         }
     }
 
-    private fun createSessionParams(packageName: String?): PackageInstaller.SessionParams {
+    private fun createSessionParams(
+        packageName: String?,
+        requestUpdateOwnership: Boolean
+    ): PackageInstaller.SessionParams {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         // Android resolves the install volume during createSession, before any APK
         // is written. Identifying an update here lets it retain the existing volume.
         params.setAppPackageName(packageName)
+        if (requestUpdateOwnership && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            params.setRequestUpdateOwnership(true)
+        }
         var flags = Refine.unsafeCast<PackageInstallerHidden.SessionParamsHidden>(params).installFlags
 
         flags = flags or PackageManagerHidden.INSTALL_ALLOW_TEST or PackageManagerHidden.INSTALL_REPLACE_EXISTING
@@ -268,17 +274,21 @@ class ShizukuWorker(private val appContext: Context) {
 
     private fun createPackageInstallerSession(
         fakeInstallSource: String,
-        packageName: String?
+        packageName: String?,
+        requestUpdateOwnership: Boolean
     ): PackageInstaller.Session {
         val sessionId = createPackageInstaller(fakeInstallSource)
-            .createSession(createSessionParams(packageName))
+            .createSession(createSessionParams(packageName, requestUpdateOwnership))
         val iSession = IPackageInstallerSession.Stub.asInterface(
             iPackageInstaller.openSession(sessionId).asShizukuBinder())
         return Refine.unsafeCast(PackageInstallerHidden.SessionHidden(iSession))
     }
 
-    private fun createPackageInstallerSessionD(packageName: String?): PackageInstaller.Session {
-        val sessionId = packageInstallerD.createSession(createSessionParams(packageName))
+    private fun createPackageInstallerSessionD(
+        packageName: String?,
+        requestUpdateOwnership: Boolean
+    ): PackageInstaller.Session {
+        val sessionId = packageInstallerD.createSession(createSessionParams(packageName, requestUpdateOwnership))
         val iSession = IPackageInstallerSession.Stub.asInterface(
             iPackageInstallerD.openSession(sessionId).asDhizukuBinder())
         return Refine.unsafeCast(PackageInstallerHidden.SessionHidden(iSession))
@@ -287,12 +297,13 @@ class ShizukuWorker(private val appContext: Context) {
     private fun createPackageInstallerSessionForMode(
         dhizukuBackend: Boolean,
         fakeInstallSource: String,
-        packageName: String?
+        packageName: String?,
+        requestUpdateOwnership: Boolean
     ): PackageInstaller.Session {
         return if (dhizukuBackend)
-            createPackageInstallerSessionD(packageName)
+            createPackageInstallerSessionD(packageName, requestUpdateOwnership)
         else
-            createPackageInstallerSession(fakeInstallSource, packageName)
+            createPackageInstallerSession(fakeInstallSource, packageName, requestUpdateOwnership)
     }
 
     /**
@@ -300,11 +311,13 @@ class ShizukuWorker(private val appContext: Context) {
      * The permission must have already been checked!
      * @param fakeInstallSource set install source app package name
      * @param packageName target package used for install volume selection
+     * @param requestUpdateOwnership request update ownership for a new install on Android 14+
      */
     suspend fun installAPKs(
         apkURIs: List<String>,
         fakeInstallSource: String = "",
-        packageName: String? = null
+        packageName: String? = null,
+        requestUpdateOwnership: Boolean = false
     ): Int {
         if (!prepareInstallerBackend()) {
             return PackageInstaller.STATUS_FAILURE
@@ -314,7 +327,7 @@ class ShizukuWorker(private val appContext: Context) {
         withContext(Dispatchers.IO) {
             runCatching {
                 createPackageInstallerSessionForMode(
-                    dhizukuBackend, fakeInstallSource, packageName
+                    dhizukuBackend, fakeInstallSource, packageName, requestUpdateOwnership
                 ).use { session ->
                     apkURIs.forEachIndexed { index, uriString ->
                         val uri = uriString.toUri()

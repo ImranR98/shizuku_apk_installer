@@ -27,15 +27,18 @@ class MethodChannelShizukuApkInstaller extends ShizukuApkInstallerPlatform {
   }
 
   @override
-  Future<int?> installAPKs(List<String> apkFilesURIs, String fakeInstallSource, {String? packageName}) async {
-    final success = await methodChannel.invokeMethod<int?>(
-        'installAPKs',
-        {
-          'apkFilesURIs': apkFilesURIs,
-          'fakeInstallSource': fakeInstallSource,
-          'packageName': ?packageName
-        }
-    );
+  Future<int?> installAPKs(
+    List<String> apkFilesURIs,
+    String fakeInstallSource, {
+    String? packageName,
+    bool requestUpdateOwnership = false,
+  }) async {
+    final success = await methodChannel.invokeMethod<int?>('installAPKs', {
+      'apkFilesURIs': apkFilesURIs,
+      'fakeInstallSource': fakeInstallSource,
+      'packageName': ?packageName,
+      if (requestUpdateOwnership) 'requestUpdateOwnership': true,
+    });
     return success;
   }
 
