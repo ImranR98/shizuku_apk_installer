@@ -41,6 +41,11 @@ android {
         test.java.srcDirs += "src/test/kotlin"
     }
 
+    // IShellService, the interface of the Shizuku user service behind openPackageInstaller.
+    buildFeatures {
+        aidl = true
+    }
+
     defaultConfig {
         consumerProguardFiles("consumer-rules.pro")
         minSdk = 26

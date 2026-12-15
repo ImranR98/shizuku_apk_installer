@@ -44,6 +44,10 @@ abstract class ShizukuApkInstallerPlatform extends PlatformInterface {
     throw UnimplementedError('installAPKs() has not been implemented.');
   }
 
+  Future<String?> openPackageInstaller(String apkFileURI, {String? installerPackageName}) {
+    throw UnimplementedError('openPackageInstaller() has not been implemented.');
+  }
+
   Future<int?> uninstallPackage(String packageName) {
     throw UnimplementedError('packageName() has not been implemented.');
   }

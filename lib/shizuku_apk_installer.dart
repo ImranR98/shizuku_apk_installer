@@ -73,6 +73,24 @@ class ShizukuApkInstaller {
     );
   }
 
+  /// Open Android's own package installer on an APK, started by the shell
+  /// through Shizuku, instead of installing it in the background.
+  /// The user confirms the install in the package installer. Android then
+  /// records the package installer as the initiating package and keeps
+  /// [installerPackageName] as the installer of record, as for an install from
+  /// that store; Android Auto on car head units lists apps from outside Google
+  /// Play only when both are set so ([installerPackageName] "com.android.vending").
+  /// A background install is always initiated by the shell.
+  /// [apkFileURI] - content URI of the APK from your app's file provider; the
+  /// plugin lets the package installer read it
+  /// Needs Shizuku/Sui; not available with Dhizuku.
+  /// Returns null once the package installer is open, else why it is not.
+  /// The install result is not reported: watch for the package instead.
+  Future<String?> openPackageInstaller(String apkFileURI, {String? installerPackageName}) {
+    return ShizukuApkInstallerPlatform.instance.openPackageInstaller(
+        apkFileURI, installerPackageName: installerPackageName);
+  }
+
   /// Uninstall package by its name
   Future<int?> uninstallPackage(String packageName) {
     return ShizukuApkInstallerPlatform.instance.uninstallPackage(packageName);
