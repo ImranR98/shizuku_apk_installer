@@ -1,3 +1,7 @@
+## 1.5.0
+
+* Add `openPackageInstaller()`: opens Android's own package installer on an APK, started by the shell through Shizuku, so that Android records the package installer as the initiating package and keeps the chosen installer of record, as for a store install (needed for Android Auto on car head units)
+
 ## 1.4.0
 
 * Add `InstallerMode.auto`: prefers Shizuku/Sui and falls back to Dhizuku when Shizuku is unavailable

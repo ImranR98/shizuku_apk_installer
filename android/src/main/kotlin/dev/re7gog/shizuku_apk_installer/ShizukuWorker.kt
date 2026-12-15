@@ -368,6 +368,28 @@ class ShizukuWorker(private val appContext: Context) {
     }
 
     /**
+     * Open Android's package installer on an APK, started by the shell, so that Android records
+     * the package installer as the initiating package and keeps [installerPackageName] as the
+     * installer of record; see [PackageInstallerLauncher]. The user confirms the install there.
+     * Needs Shizuku/Sui: Dhizuku does not run as the shell.
+     * @param apkURI content URI of the APK, from this app's file provider
+     * @return null once the installer is open, else why it is not
+     */
+    suspend fun openPackageInstaller(apkURI: String, installerPackageName: String?): String? {
+        if (installerMode == InstallerMode.DHIZUKU) {
+            return "Opening the package installer needs Shizuku"
+        }
+        ensureShizukuInitialized()
+        if (!isBinderAvailable) {
+            return "Shizuku is not running"
+        }
+        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+            return "Shizuku has not allowed this app"
+        }
+        return PackageInstallerLauncher(appContext).open(apkURI, installerPackageName)
+    }
+
+    /**
      * Uninstall a package (app) by its name.
      * The permission must have already been checked!
      * android.permission.REQUEST_DELETE_PACKAGES is not needed.

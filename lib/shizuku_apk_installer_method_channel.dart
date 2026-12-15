@@ -43,6 +43,17 @@ class MethodChannelShizukuApkInstaller extends ShizukuApkInstallerPlatform {
   }
 
   @override
+  Future<String?> openPackageInstaller(String apkFileURI, {String? installerPackageName}) async {
+    return methodChannel.invokeMethod<String?>(
+        'openPackageInstaller',
+        {
+          'apkFileURI': apkFileURI,
+          'installerPackageName': ?installerPackageName
+        }
+    );
+  }
+
+  @override
   Future<int?> uninstallPackage(String packageName) async {
     final success = await methodChannel.invokeMethod<int?>(
         'uninstallPackage',

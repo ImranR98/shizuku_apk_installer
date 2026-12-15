@@ -25,5 +25,19 @@ final permission = await installer.checkPermission();
 
 **Backward compatibility:** versions before 1.3.0 attempted Dhizuku first automatically. If your app relied on that behavior, call `setInstallerMode(InstallerMode.dhizuku)` before permission and install calls.
 
+## Through Android's package installer
+
+[openPackageInstaller] opens Android's own package installer on an APK instead of installing it in the background; the user confirms the install there. The shell starts the installer through Shizuku, so Android records the package installer as the initiating package and keeps the given installer of record. Android Auto on car head units lists an app from outside Google Play only when both look like a Play install, which a background install never does: Android records the shell as the initiating package of every session committed through Shizuku.
+
+```dart
+final error = await installer.openPackageInstaller(
+  contentUri, // from your app's file provider
+  installerPackageName: 'com.android.vending',
+);
+```
+
+It needs Shizuku/Sui, takes a single APK and does not report the install result: watch for the package to change instead.
+
 [setInstallerMode]: lib/shizuku_apk_installer.dart
 [checkPermission]: lib/shizuku_apk_installer.dart
+[openPackageInstaller]: lib/shizuku_apk_installer.dart

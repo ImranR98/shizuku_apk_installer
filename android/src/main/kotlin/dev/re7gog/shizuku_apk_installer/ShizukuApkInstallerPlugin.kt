@@ -91,6 +91,22 @@ class ShizukuApkInstallerPlugin: FlutterPlugin, MethodCallHandler {
                     result!!.success(res)
                 }
             }
+            "openPackageInstaller" -> {
+                val apkFileURI: String? = call.argument("apkFileURI")
+                val installerPackageName: String? = call.argument("installerPackageName")
+                if (apkFileURI == null) {
+                    result!!.error(
+                        "error",
+                        "Missing argument",
+                        "Argument is null"
+                    )
+                    return
+                }
+                job = CoroutineScope(Dispatchers.Default).async {
+                    val res = worker!!.openPackageInstaller(apkFileURI, installerPackageName)
+                    result!!.success(res)
+                }
+            }
             "uninstallPackage" -> {
                 val packageName: String? = call.argument("packageName")
                 if (packageName == null) {
